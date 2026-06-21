@@ -177,6 +177,50 @@
         </form>
     </div>
 
+    {{-- Your Data --}}
+    <div class="bg-gray-900 border border-white/10 rounded-xl p-6">
+        <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-1">Your Data</h2>
+        <p class="text-xs text-gray-500 mb-4">You have the right to access and download all personal data we hold about you.</p>
+
+        <a href="{{ route('member.account.export') }}"
+           class="inline-block bg-gray-800 hover:bg-gray-700 border border-white/10 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+            Export my data (JSON)
+        </a>
+    </div>
+
+    {{-- Delete Account --}}
+    <div class="bg-gray-900 border border-red-900/40 rounded-xl p-6"
+         x-data="{ open: false, confirmed: false }">
+        <h2 class="text-sm font-semibold text-red-400 uppercase tracking-wide mb-1">Delete My Account</h2>
+        <p class="text-xs text-gray-500 mb-4">
+            Permanently deletes all personal data we hold about you — your name, email, pickup locations, and preferences.
+            Show history entries are anonymised. This action is <span class="text-red-400 font-medium">immediate and cannot be undone</span>.
+        </p>
+
+        <button type="button" @click="open = !open"
+                class="text-sm text-red-400 hover:text-red-300 transition">
+            <span x-text="open ? '— Cancel' : 'Delete my account'"></span>
+        </button>
+
+        <div x-show="open" x-cloak class="mt-4 space-y-4 p-4 border border-red-900/40 rounded-lg bg-red-950/20">
+            <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" x-model="confirmed"
+                       class="mt-0.5 w-4 h-4 rounded border-gray-600 text-red-500 focus:ring-red-500">
+                <span class="text-sm text-gray-300">I understand this will permanently delete my account and all personal data. This cannot be undone.</span>
+            </label>
+
+            <form method="POST" action="{{ route('member.account.destroy') }}"
+                  onsubmit="return confirm('Are you absolutely sure? This is permanent.')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" :disabled="!confirmed"
+                        class="bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
+                    Permanently delete my account
+                </button>
+            </form>
+        </div>
+    </div>
+
     {{-- Show History --}}
     <div class="bg-gray-900 border border-white/10 rounded-xl p-6">
         <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">Show History</h2>

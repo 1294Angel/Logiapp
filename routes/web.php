@@ -6,12 +6,15 @@ use App\Http\Controllers\Member\MemberDashboardController;
 use App\Http\Controllers\Member\PickupLocationController;
 use App\Http\Controllers\Member\ShowListingController;
 use App\Http\Controllers\Member\ShowSignupController;
+use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/privacy', [PrivacyController::class, 'show'])->name('privacy');
 
 // Member-facing routes (authenticated, non-admin only)
 Route::middleware(['auth', 'member'])->group(function () {
@@ -28,6 +31,8 @@ Route::middleware(['auth', 'member'])->group(function () {
 
     Route::get('/account', [AccountController::class, 'show'])->name('member.account.show');
     Route::put('/account', [AccountController::class, 'update'])->name('member.account.update');
+    Route::get('/account/export', [AccountController::class, 'export'])->name('member.account.export');
+    Route::delete('/account', [AccountController::class, 'destroy'])->name('member.account.destroy');
 
     Route::post('/account/blocked-passengers/{user}', [AccountController::class, 'blockPassenger'])->name('member.account.blocked-passengers.store');
     Route::delete('/account/blocked-passengers/{user}', [AccountController::class, 'unblockPassenger'])->name('member.account.blocked-passengers.destroy');

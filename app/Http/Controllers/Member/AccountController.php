@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Member;
 
+use App\Actions\EraseUserData;
 use App\Http\Controllers\Controller;
 use App\Models\BlockedPassenger;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AccountController extends Controller
 {
@@ -19,17 +21,68 @@ class AccountController extends Controller
 
         $blockedIds = $user->blockedPassengers->pluck('passenger_id');
 
+        // orderBy('name') is meaningless on an encrypted column; sort in PHP after decryption
         $groupMembers = $user->group_id
             ? User::where('group_id', $user->group_id)
                 ->where('id', '!=', $user->id)
                 ->whereNotIn('id', $blockedIds)
                 ->where('is_active', true)
                 ->whereDoesntHave('roles', fn ($q) => $q->where('exclude_from_sort', true))
-                ->orderBy('name')
                 ->get(['id', 'name'])
+                ->sortBy('name')
+                ->values()
             : collect();
 
         return view('member.account.show', compact('user', 'pastSignups', 'groupMembers'));
+    }
+
+    public function export()
+    {
+        $user = auth()->user()->load('pickupLocations', 'showSignups.show', 'blockedPassengers.passenger');
+
+        $data = [
+            'exported_at' => now()->toIso8601String(),
+            'profile' => [
+                'name'             => $user->name,
+                'email'            => $user->email,
+                'username'         => $user->username,
+                'willing_to_drive' => $user->willing_to_drive,
+                'car_seats'        => $user->car_seats,
+                'mpg'              => $user->mpg,
+                'registered_at'    => $user->created_at->toIso8601String(),
+            ],
+            'pickup_locations' => $user->pickupLocations->map(fn ($loc) => [
+                'label'      => $loc->label,
+                'address'    => $loc->address,
+                'is_default' => $loc->is_default,
+            ])->values(),
+            'show_history' => $user->showSignups->map(fn ($s) => [
+                'show'   => $s->show?->name,
+                'date'   => $s->show?->start_date?->toDateString(),
+                'role'   => $s->role,
+                'status' => $s->status,
+            ])->values(),
+            'blocked_passengers' => $user->blockedPassengers->map(fn ($b) => [
+                'name' => $b->passenger?->name,
+            ])->values(),
+        ];
+
+        return response()->json($data, 200, [
+            'Content-Disposition' => 'attachment; filename="my-data-' . now()->format('Y-m-d') . '.json"',
+        ], JSON_PRETTY_PRINT);
+    }
+
+    public function destroy(Request $request)
+    {
+        $user = auth()->user();
+
+        (new EraseUserData)($user);
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/')->with('success', 'Your account and personal data have been permanently deleted.');
     }
 
     public function update(Request $request)

@@ -28,8 +28,9 @@
             {{ $slot }}
         </div>
 
-        <p class="mt-6 text-xs text-gray-600">
+        <p class="mt-6 text-xs text-gray-600 flex gap-4">
             <a href="/" class="hover:text-amber-500 transition">← Back to home</a>
+            <a href="{{ route('privacy') }}" class="hover:text-amber-500 transition">Privacy Notice</a>
         </p>
     </div>
 

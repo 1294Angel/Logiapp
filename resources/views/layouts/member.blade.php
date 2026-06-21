@@ -74,5 +74,12 @@
         @yield('content')
     </main>
 
+    <footer class="border-t border-white/5 mt-12 py-6">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+            <p class="text-xs text-gray-600">{{ config('app.name') }}</p>
+            <a href="{{ route('privacy') }}" class="text-xs text-gray-600 hover:text-amber-500 transition">Privacy Notice</a>
+        </div>
+    </footer>
+
 </body>
 </html>

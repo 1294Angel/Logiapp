@@ -1,12 +1,15 @@
 <?php
 
+use App\Actions\EraseUserData;
 use App\Jobs\RunShowSortJob;
+use App\Models\Group;
 use App\Models\Show;
-use App\Models\ShowGroup;
+use App\Models\User;
+use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schedule;
-use Illuminate\Foundation\Inspiring;
 use App\Notifications\ShowNowPublicNotification;
 
 Artisan::command('inspire', function () {
@@ -43,3 +46,26 @@ Schedule::call(function () {
         }
     }
 })->dailyAt('09:00')->name('show-public-notifications')->withoutOverlapping();
+
+// GDPR retention: run nightly to purge data beyond its retention period
+Schedule::call(function () {
+    $cutoff = now()->subYear();
+
+    // Anonymise then hard-delete users soft-deleted more than 12 months ago
+    User::onlyTrashed()->where('deleted_at', '<', $cutoff)->each(function (User $user) {
+        (new EraseUserData)($user, softDelete: false);
+        $user->forceDelete();
+    });
+
+    // Hard-delete shows and groups soft-deleted more than 12 months ago
+    Show::onlyTrashed()->where('deleted_at', '<', $cutoff)->forceDelete();
+    Group::onlyTrashed()->where('deleted_at', '<', $cutoff)->forceDelete();
+
+    // Prune expired password reset tokens (expire in 60 min; keep 2 h buffer)
+    $tokenExpiry = config('auth.passwords.users.expire', 60) + 60;
+    DB::table('password_reset_tokens')->where('created_at', '<', now()->subMinutes($tokenExpiry))->delete();
+
+    // Prune sessions idle beyond the configured session lifetime
+    $sessionExpiry = now()->subMinutes(config('session.lifetime', 120))->timestamp;
+    DB::table('sessions')->where('last_activity', '<', $sessionExpiry)->delete();
+})->daily()->name('gdpr-retention')->withoutOverlapping();
