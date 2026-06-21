@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'google_maps' => [
+        'key' => env('GOOGLE_MAPS_API_KEY'),
+    ],
+
+    'fuel' => [
+        'price_per_litre' => env('FUEL_PRICE_PER_LITRE', 1.50),
+    ],
+
 ];
