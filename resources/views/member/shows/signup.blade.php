@@ -53,12 +53,18 @@
             @php $user = auth()->user(); @endphp
 
             @if($user->willing_to_drive && $user->car_seats)
-            <div class="text-sm text-gray-400 space-y-1">
-                <p>Car seats available: <span class="text-white font-medium">{{ $user->car_seats }}</span></p>
+            <div class="text-sm text-gray-400 space-y-3">
+                <div>
+                    <label class="block text-xs text-gray-500 mb-1">Passenger seats available for this show</label>
+                    <input type="number" name="car_seats_override"
+                           value="{{ old('car_seats_override', $user->car_seats) }}" min="1" max="{{ setting('max_car_seats', 20) }}"
+                           class="w-24 bg-gray-800 border border-white/10 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500">
+                    <p class="text-xs text-gray-600 mt-1">Default from your profile: {{ $user->car_seats }}. Change if you're taking a different vehicle.</p>
+                    @error('car_seats_override') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
                 @if($user->mpg)
-                <p>Average MPG: <span class="text-white font-medium">{{ $user->mpg }}</span></p>
+                <p class="text-xs text-gray-500">MPG: {{ $user->mpg }} &middot; <a href="{{ route('member.account.show') }}" class="text-amber-400 hover:text-amber-300">Update profile defaults</a></p>
                 @endif
-                <p class="text-xs mt-2">Wrong? <a href="{{ route('member.account.show') }}" class="text-amber-400 hover:text-amber-300">Update your profile</a></p>
             </div>
             @else
             <p class="text-sm text-red-400">Your profile doesn't have driving details. <a href="{{ route('member.account.show') }}" class="underline">Update your account</a> before signing up as a driver.</p>
@@ -111,6 +117,16 @@
                 </div>
             </div>
 
+        </div>
+
+        {{-- Notes — shown for all roles --}}
+        <div x-show="role !== ''" x-cloak class="bg-gray-900 border border-white/10 rounded-xl p-5 space-y-3">
+            <p class="text-sm font-medium text-gray-300">Notes</p>
+            <p class="text-xs text-gray-500">Optionally describe what you're bringing or any space requirements (e.g. "Bringing a large display stand, need boot access").</p>
+            <textarea name="notes" rows="2" maxlength="{{ setting('max_notes_length', 500) }}"
+                      placeholder="e.g. Bringing banners and a display unit, need to load from the boot"
+                      class="w-full bg-gray-800 border border-white/10 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500 resize-none">{{ old('notes') }}</textarea>
+            @error('notes') <p class="text-red-400 text-xs">{{ $message }}</p> @enderror
         </div>
 
         {{-- Tent space — shown for all roles --}}

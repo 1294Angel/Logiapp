@@ -54,10 +54,11 @@ class ShowSignupController extends Controller
 
         $request->validate([
             'role'                   => ['required', 'in:driver,passenger'],
+            'car_seats_override'     => ['nullable', 'integer', 'min:1', 'max:' . setting('max_car_seats', 20)],
+            'notes'                  => ['nullable', 'string', 'max:' . setting('max_notes_length', 500)],
             'tent_spaces_available'  => ['nullable', 'integer', 'min:0'],
             'needs_tent_space'       => ['boolean'],
             'pickup_location_id'     => ['nullable', 'exists:pickup_locations,id'],
-            // New location fields
             'new_location_label'     => ['nullable', 'string', 'max:100'],
             'new_location_address'   => ['nullable', 'string', 'max:255'],
         ]);
@@ -96,8 +97,10 @@ class ShowSignupController extends Controller
             'user_id'               => $user->id,
             'role'                  => $request->role,
             'pickup_location_id'    => $pickupLocationId,
+            'car_seats_override'    => $request->role === 'driver' ? $request->input('car_seats_override') : null,
             'needs_tent_space'      => $request->boolean('needs_tent_space'),
             'tent_spaces_available' => $tentSpaces,
+            'notes'                 => $request->input('notes') ?: null,
             'status'                => 'pending',
         ]);
 
@@ -120,7 +123,7 @@ class ShowSignupController extends Controller
         $user = auth()->user();
         $signup = $show->signups()->where('user_id', $user->id)->where('status', '!=', 'cancelled')->firstOrFail();
 
-        abort_unless($show->start_date->isAfter(now()->addWeek()), 403);
+        abort_unless($show->start_date->isAfter(now()->addDays(setting('signup_cutoff_days', 7))), 403);
 
         return view('member.shows.signup-edit', compact('show', 'signup'));
     }
@@ -130,20 +133,29 @@ class ShowSignupController extends Controller
         $user = auth()->user();
         $signup = $show->signups()->where('user_id', $user->id)->where('status', '!=', 'cancelled')->firstOrFail();
 
-        abort_unless($show->start_date->isAfter(now()->addWeek()), 403);
+        abort_unless($show->start_date->isAfter(now()->addDays(setting('signup_cutoff_days', 7))), 403);
 
         $request->validate([
             'needs_tent_space'      => ['boolean'],
             'tent_spaces_available' => ['nullable', 'integer', 'min:0'],
+            'car_seats_override'    => ['nullable', 'integer', 'min:1', 'max:' . setting('max_car_seats', 20)],
+            'notes'                 => ['nullable', 'string', 'max:' . setting('max_notes_length', 500)],
         ]);
 
         $tentSpaces = (int) $request->input('tent_spaces_available', 0);
         $oldTentSpaces = $signup->tent_spaces_available;
 
-        $signup->update([
+        $updateData = [
             'needs_tent_space'      => $request->boolean('needs_tent_space'),
             'tent_spaces_available' => $tentSpaces,
-        ]);
+            'notes'                 => $request->input('notes') ?: null,
+        ];
+
+        if ($signup->role === 'driver') {
+            $updateData['car_seats_override'] = $request->input('car_seats_override');
+        }
+
+        $signup->update($updateData);
 
         // Sync tent space offer record
         if ($tentSpaces > 0) {
@@ -169,8 +181,10 @@ class ShowSignupController extends Controller
 
         $signup = $show->signups()->where('user_id', $user->id)->firstOrFail();
 
-        if (! $show->start_date->isAfter(now()->addWeek())) {
-            return back()->with('error', 'Sign-ups are locked 1 week before the show. Contact your Reeve to make changes.');
+        if (! $show->start_date->isAfter(now()->addDays(setting('signup_cutoff_days', 7)))) {
+            $msg = setting('signup_locked_message', 'Sign-ups are locked {days} days before the show. Contact your {role} to make changes.');
+            $msg = str_replace(['{days}', '{role}'], [setting('signup_cutoff_days', 7), setting('email_contact_role', 'Group Reeve')], $msg);
+            return back()->with('error', $msg);
         }
 
         $sortHasRun = $signup->role === 'driver' && $signup->passengerAssignments()->exists();

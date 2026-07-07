@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Member;
 use App\Actions\EraseUserData;
 use App\Http\Controllers\Controller;
 use App\Models\BlockedPassenger;
+use App\Models\Group;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class AccountController extends Controller
 {
@@ -33,7 +35,9 @@ class AccountController extends Controller
                 ->values()
             : collect();
 
-        return view('member.account.show', compact('user', 'pastSignups', 'groupMembers'));
+        $groups = Group::where('is_active', true)->orderBy('name')->get(['id', 'name']);
+
+        return view('member.account.show', compact('user', 'pastSignups', 'groupMembers', 'groups'));
     }
 
     public function export()
@@ -77,6 +81,7 @@ class AccountController extends Controller
         $user = auth()->user();
 
         (new EraseUserData)($user);
+        $user->delete();
 
         Auth::logout();
         $request->session()->invalidate();
@@ -90,9 +95,10 @@ class AccountController extends Controller
         $user = auth()->user();
 
         $data = $request->validate([
+            'group_id'         => ['required', Rule::exists('groups', 'id')->where('is_active', true)],
             'willing_to_drive' => ['boolean'],
-            'car_seats'        => ['nullable', 'integer', 'min:1', 'max:20'],
-            'mpg'              => ['nullable', 'numeric', 'min:1', 'max:200'],
+            'car_seats'        => ['nullable', 'integer', 'min:1', 'max:' . setting('max_car_seats', 20)],
+            'mpg'              => ['nullable', 'numeric', 'min:1', 'max:' . setting('max_mpg', 200)],
         ]);
 
         $data['willing_to_drive'] = $request->boolean('willing_to_drive');
@@ -103,7 +109,13 @@ class AccountController extends Controller
             $data['mpg'] = null;
         }
 
+        $groupChanged = (int) $data['group_id'] !== (int) $user->group_id;
+
         $user->update($data);
+
+        if ($groupChanged) {
+            $user->blockedPassengers()->delete();
+        }
 
         return back()->with('success', 'Profile updated.');
     }

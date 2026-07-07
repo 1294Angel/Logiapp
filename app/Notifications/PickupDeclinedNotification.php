@@ -28,6 +28,6 @@ class PickupDeclinedNotification extends Notification implements ShouldQueue
             ->line("We wanted to let you know that your pickup arrangement for **{$this->show->name}** is being reviewed.")
             ->line("Your Reeve will be in touch if any action is needed on your part.")
             ->action('View Show Details', route('member.shows.show', $this->show))
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

@@ -39,6 +39,6 @@ class NoDriversNotification extends Notification implements ShouldQueue
             ->line("**Passengers waiting for transport:** {$passengerCount}")
             ->line("Without drivers, passengers cannot be assigned to cars. Please encourage members to sign up as drivers, or arrange alternative transport.")
             ->action('View Sign-Up Page', url("/shows/{$this->show->slug}"))
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

@@ -14,13 +14,16 @@ class ShowSignup extends Model
     protected $fillable = [
         'show_id', 'user_id', 'role', 'pickup_location_id',
         'needs_tent_space', 'tent_spaces_available', 'status', 'needs_re_sort',
+        'car_seats_override', 'notes',
     ];
 
     protected function casts(): array
     {
         return [
-            'needs_tent_space' => 'boolean',
-            'needs_re_sort'    => 'boolean',
+            'needs_tent_space'   => 'boolean',
+            'needs_re_sort'      => 'boolean',
+            'car_seats_override' => 'integer',
+            'notes'              => 'encrypted',
         ];
     }
 

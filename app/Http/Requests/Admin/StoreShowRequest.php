@@ -21,10 +21,12 @@ class StoreShowRequest extends FormRequest
             'end_date'            => ['required', 'date', 'after_or_equal:start_date'],
             'max_attendees'       => ['nullable', 'integer', 'min:1'],
             'public_from'         => ['required', 'date'],
-            'auto_enrol_groups'   => ['boolean'],
-            'is_active'           => ['boolean'],
-            'applicable_groups'   => ['nullable', 'array'],
-            'applicable_groups.*' => ['exists:groups,id'],
+            'auto_enrol_groups'    => ['boolean'],
+            'is_active'            => ['boolean'],
+            'sort_days_before'     => ['required', 'integer', 'min:1', 'max:365'],
+            'reminder_days_before' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'applicable_groups'    => ['nullable', 'array'],
+            'applicable_groups.*'  => ['exists:groups,id'],
         ];
     }
 }

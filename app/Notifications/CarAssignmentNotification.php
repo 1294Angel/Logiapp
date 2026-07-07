@@ -56,7 +56,7 @@ class CarAssignmentNotification extends Notification implements ShouldQueue
         return $message
             ->action('Confirm or Decline Pickups', route('member.shows.pickups.index', $show))
             ->line('Please confirm or decline each pickup at your earliest convenience.')
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 
     private function passengerMail(object $notifiable): MailMessage
@@ -75,6 +75,6 @@ class CarAssignmentNotification extends Notification implements ShouldQueue
             ->line("Your driver is **{$driverFirstName}**. They will confirm pickup details shortly.")
             ->action('View Show Details', route('member.shows.show', $show))
             ->line('You will receive another email once your pickup is confirmed.')
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

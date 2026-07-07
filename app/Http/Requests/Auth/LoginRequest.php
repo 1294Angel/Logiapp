@@ -40,12 +40,12 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $credential = $this->string('email');
+        $credential = (string) $this->string('email');
 
         // Detect whether the user typed an email address or a username
         $field = filter_var($credential, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
-        if (! Auth::attempt([$field => $credential, 'password' => $this->string('password')], $this->boolean('remember'))) {
+        if (! Auth::attempt([$field => $credential, 'password' => (string) $this->string('password')], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
