@@ -14,8 +14,7 @@ class MemberMiddleware
             return redirect()->route('login');
         }
 
-        // Super-admins and admins belong in the admin panel, not the member UI
-        if (auth()->user()->hasRole(['super-admin', 'admin'])) {
+        if (auth()->user()->can('access admin panel')) {
             return redirect()->route('admin.dashboard');
         }
 

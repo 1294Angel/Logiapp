@@ -22,6 +22,27 @@
             @method('PUT')
 
             <div class="space-y-4">
+                <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wide">Notes</h2>
+                <p class="text-xs text-gray-500">Describe what you're bringing or any space requirements.</p>
+                <textarea name="notes" rows="2" maxlength="{{ setting('max_notes_length', 500) }}"
+                          placeholder="e.g. Bringing banners and a display unit, need to load from the boot"
+                          class="w-full bg-gray-800 border border-white/10 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500 resize-none">{{ old('notes', $signup->notes) }}</textarea>
+                @error('notes') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            @if($signup->role === 'driver')
+            <div class="space-y-2">
+                <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wide">Passenger Seats</h2>
+                <p class="text-xs text-gray-500">How many passenger seats are available in your vehicle for this show?</p>
+                <input type="number" name="car_seats_override"
+                       value="{{ old('car_seats_override', $signup->car_seats_override ?? auth()->user()->car_seats) }}"
+                       min="1" max="{{ setting('max_car_seats', 20) }}"
+                       class="w-24 bg-gray-800 border border-white/10 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500">
+                @error('car_seats_override') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+            @endif
+
+            <div class="space-y-4">
                 <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wide">Accommodation</h2>
                 <p class="text-xs text-gray-500">Tent space sharing is arranged informally — members can see who has space on the show page.</p>
 

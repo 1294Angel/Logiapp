@@ -16,19 +16,21 @@ class Show extends Model
     protected $fillable = [
         'name', 'slug', 'location_name', 'location_address', 'lat', 'lng',
         'start_date', 'end_date', 'max_attendees', 'public_from',
-        'auto_enrol_groups', 'is_active',
+        'auto_enrol_groups', 'is_active', 'sort_days_before', 'reminder_days_before',
     ];
 
     protected function casts(): array
     {
         return [
-            'start_date'       => 'date',
-            'end_date'         => 'date',
-            'public_from'      => 'datetime',
-            'auto_enrol_groups'=> 'boolean',
-            'is_active'        => 'boolean',
-            'location_name'    => 'encrypted',
-            'location_address' => 'encrypted',
+            'start_date'          => 'date',
+            'end_date'            => 'date',
+            'public_from'         => 'datetime',
+            'auto_enrol_groups'   => 'boolean',
+            'is_active'           => 'boolean',
+            'location_name'       => 'encrypted',
+            'location_address'    => 'encrypted',
+            'sort_days_before'    => 'integer',
+            'reminder_days_before'=> 'integer',
         ];
     }
 

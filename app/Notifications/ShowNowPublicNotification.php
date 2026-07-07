@@ -36,6 +36,6 @@ class ShowNowPublicNotification extends Notification implements ShouldQueue
             ->line("**Date(s):** {$dates}")
             ->action('Sign Up Now', url("/shows/{$show->slug}"))
             ->line('Sign up as soon as possible to secure your spot and car arrangement.')
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

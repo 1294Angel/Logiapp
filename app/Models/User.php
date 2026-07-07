@@ -38,6 +38,7 @@ class User extends Authenticatable
             'mpg'                 => 'decimal:2',
             'car_seats'           => 'integer',
             'name'                => 'encrypted',
+            'erased_at'           => 'datetime',
         ];
     }
 

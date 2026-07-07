@@ -16,6 +16,19 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
+        <!-- Group -->
+        <div class="mt-4">
+            <x-input-label for="group_id" :value="__('Group')" />
+            <select id="group_id" name="group_id" required
+                    class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                <option value="">{{ __('Select your group…') }}</option>
+                @foreach ($groups as $group)
+                    <option value="{{ $group->id }}" @selected(old('group_id') == $group->id)>{{ $group->name }}</option>
+                @endforeach
+            </select>
+            <x-input-error :messages="$errors->get('group_id')" class="mt-2" />
+        </div>
+
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Password')" />

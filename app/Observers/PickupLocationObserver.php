@@ -9,7 +9,9 @@ class PickupLocationObserver
 {
     public function saved(PickupLocation $location): void
     {
-        if ($location->wasChanged('address') || (! $location->lat && ! $location->lng)) {
+        $addressChanged = $location->getOriginal('address') !== $location->address;
+
+        if ($addressChanged || (! $location->lat && ! $location->lng)) {
             GeocodePickupLocationJob::dispatch($location);
         }
     }

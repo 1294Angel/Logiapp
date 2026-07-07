@@ -28,6 +28,18 @@
             @csrf
             @method('PUT')
 
+            <div>
+                <label for="group_id" class="block text-sm font-medium text-white mb-1">Group</label>
+                <select id="group_id" name="group_id"
+                        class="w-full sm:w-72 bg-gray-800 border border-white/10 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500">
+                    @foreach($groups as $group)
+                    <option value="{{ $group->id }}" @selected(old('group_id', $user->group_id) == $group->id)>{{ $group->name }}</option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-500 mt-1">Changing your group clears your passenger avoid list.</p>
+                @error('group_id') <p class="text-red-400 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+
             <label class="flex items-center gap-3 cursor-pointer">
                 <input type="hidden" name="willing_to_drive" value="0">
                 <input type="checkbox" name="willing_to_drive" value="1"
