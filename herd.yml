@@ -8,3 +8,4 @@ services:
         port: '${DB_PORT}'
 integrations:
     forge: {  }
+
