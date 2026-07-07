@@ -20,8 +20,8 @@ class EncryptedUserProvider extends EloquentUserProvider
         $transformed = [];
 
         foreach ($credentials as $key => $value) {
-            if (in_array($key, self::HASHABLE, true) && is_string($value)) {
-                $transformed[$key . '_hash'] = BlindIndex::make($value);
+            if (in_array($key, self::HASHABLE, true) && (is_string($value) || $value instanceof \Stringable)) {
+                $transformed[$key . '_hash'] = BlindIndex::make((string) $value);
             } else {
                 $transformed[$key] = $value;
             }

@@ -25,6 +25,7 @@ test('admin can create a show', function () {
         'public_from'       => now()->addMonth()->toDateString(),
         'is_active'         => true,
         'auto_enrol_groups' => false,
+        'sort_days_before'  => 7,
     ]);
 
     $response->assertRedirect();
@@ -46,6 +47,7 @@ test('auto enrol correctly sets enrolled_at on show_groups', function () {
         'is_active'         => true,
         'auto_enrol_groups' => true,
         'applicable_groups' => [$group->id],
+        'sort_days_before'  => 7,
     ]);
 
     $this->assertDatabaseHas('show_groups', [

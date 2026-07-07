@@ -97,6 +97,13 @@ class SettingsSeeder extends Seeder
                 'label' => 'Audit log retention period (years)',
                 'type'  => 'number',
             ],
+
+            [
+                'key'   => 'diagnostics_enabled',
+                'value' => '1',
+                'label' => 'Enable diagnostic/debug endpoints (/debug) — exposes PII, disable in production',
+                'type'  => 'boolean',
+            ],
         ];
 
         foreach ($settings as $setting) {
