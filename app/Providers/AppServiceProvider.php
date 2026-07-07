@@ -8,6 +8,7 @@ use App\Models\Show;
 use App\Observers\PickupLocationObserver;
 use App\Observers\ShowObserver;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -16,6 +17,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        URL::forceHttps($this->app->isProduction());
+
         Auth::provider('encrypted-eloquent', function ($app, array $config) {
             return new EncryptedUserProvider($app['hash'], $config['model']);
         });
