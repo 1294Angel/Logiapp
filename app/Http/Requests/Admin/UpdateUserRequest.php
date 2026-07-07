@@ -18,12 +18,12 @@ class UpdateUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', (new UniqueEncrypted('users', 'email_hash'))->ignore($this->route('user')->id)],
-            'password' => ['nullable', 'min:8', 'confirmed'],
+            'password' => ['nullable', 'min:' . setting('password_min_length', 8), 'confirmed'],
             'group_id' => ['nullable', 'exists:groups,id'],
             'role' => ['required', 'exists:roles,name'],
             'willing_to_drive' => ['boolean'],
-            'car_seats' => ['required_if:willing_to_drive,true', 'nullable', 'integer', 'min:1', 'max:9'],
-            'mpg' => ['required_if:willing_to_drive,true', 'nullable', 'numeric', 'min:10', 'max:150'],
+            'car_seats' => ['required_if:willing_to_drive,true', 'nullable', 'integer', 'min:1', 'max:' . setting('max_user_car_seats', 9)],
+            'mpg' => ['required_if:willing_to_drive,true', 'nullable', 'numeric', 'min:' . setting('min_mpg', 10), 'max:' . setting('max_mpg_admin', 150)],
             'is_active' => ['boolean'],
         ];
     }

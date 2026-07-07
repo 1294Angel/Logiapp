@@ -50,6 +50,6 @@ class ReevePickupDeclinedNotification extends Notification implements ShouldQueu
 
         return $message
             ->action('View Show in Admin', route('admin.shows.show', $this->show))
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

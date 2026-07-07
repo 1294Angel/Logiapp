@@ -34,6 +34,6 @@ class DriverDropoutPostSortNotification extends Notification implements ShouldQu
             ->line("**Affected passengers:** {$this->affectedCount}")
             ->line("A re-sort is being attempted automatically for the affected passengers. You will receive a follow-up if any passenger cannot be reassigned.")
             ->action('View Show in Admin', route('admin.shows.show', $this->show))
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

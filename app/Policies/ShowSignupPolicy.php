@@ -39,7 +39,6 @@ class ShowSignupPolicy
             return false;
         }
 
-        // Locked 1 week before the show
-        return $signup->show->start_date->isAfter(now()->addWeek());
+        return $signup->show->start_date->isAfter(now()->addDays(setting('signup_cutoff_days', 7)));
     }
 }
