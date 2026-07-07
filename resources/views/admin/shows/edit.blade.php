@@ -83,6 +83,31 @@
                         <span class="text-sm font-medium text-gray-700">Active</span>
                     </label>
                 </div>
+
+                <div class="sm:col-span-2 border-t border-gray-100 pt-5">
+                    <p class="text-sm font-medium text-gray-700 mb-3">Scheduling</p>
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Auto-sort <span class="text-red-500">*</span></label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" name="sort_days_before" value="{{ old('sort_days_before', $show->sort_days_before) }}" min="1" max="365"
+                                       class="w-24 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500 @error('sort_days_before') border-red-400 @enderror">
+                                <span class="text-sm text-gray-500">days before show</span>
+                            </div>
+                            @error('sort_days_before') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Reminder notification</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" name="reminder_days_before" value="{{ old('reminder_days_before', $show->reminder_days_before) }}" min="1" max="365"
+                                       placeholder="—"
+                                       class="w-24 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500 @error('reminder_days_before') border-red-400 @enderror">
+                                <span class="text-sm text-gray-500">days before show (leave blank to disable)</span>
+                            </div>
+                            @error('reminder_days_before') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- Applicable Groups --}}

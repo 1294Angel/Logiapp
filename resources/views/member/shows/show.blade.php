@@ -49,11 +49,17 @@
                 @if($userSignup->pickupLocation)
                 <p class="text-sm text-gray-400 mt-1">Pickup: {{ $userSignup->pickupLocation->label }} — {{ $userSignup->pickupLocation->address }}</p>
                 @endif
+                @if($userSignup->car_seats_override && $userSignup->role === 'driver')
+                <p class="text-sm text-gray-400 mt-1">Passenger seats for this show: {{ $userSignup->car_seats_override }}</p>
+                @endif
                 @if($userSignup->tent_spaces_available > 0)
                 <p class="text-sm text-gray-400 mt-1">Offering {{ $userSignup->tent_spaces_available }} spare tent space(s)</p>
                 @endif
                 @if($userSignup->needs_tent_space)
                 <p class="text-sm text-gray-400 mt-1">You need a tent space</p>
+                @endif
+                @if($userSignup->notes)
+                <p class="text-sm text-gray-400 mt-2 italic">"{{ $userSignup->notes }}"</p>
                 @endif
             </div>
             <span class="text-xs bg-green-900/50 text-green-300 border border-green-500/30 px-2.5 py-1 rounded-full">
@@ -72,7 +78,11 @@
             </button>
         </form>
         @elseif($userSignup)
-        <p class="mt-3 text-xs text-gray-500">Sign-ups are locked 1 week before the show. Contact your Reeve to make changes.</p>
+        @php
+            $lockedMsg = setting('signup_locked_message', 'Sign-ups are locked {days} days before the show. Contact your {role} to make changes.');
+            $lockedMsg = str_replace(['{days}', '{role}'], [setting('signup_cutoff_days', 7), setting('email_contact_role', 'Group Reeve')], $lockedMsg);
+        @endphp
+        <p class="mt-3 text-xs text-gray-500">{{ $lockedMsg }}</p>
         @endif
 
         {{-- Fuel cost display --}}
@@ -125,7 +135,7 @@
     <div class="bg-gray-900 border border-white/10 rounded-xl p-6 space-y-4">
         <div class="flex items-center justify-between">
             <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wide">Tent Spaces</h2>
-            @if($show->start_date->isAfter(now()->addWeek()))
+            @if($show->start_date->isAfter(now()->addDays(setting('signup_cutoff_days', 7))))
             <a href="{{ route('member.shows.signup.edit', $show) }}"
                class="text-xs text-amber-400 hover:text-amber-300 transition">Update my tent details →</a>
             @endif
@@ -172,7 +182,7 @@
             @else
             <p class="text-sm text-gray-500">
                 If you need a tent space,
-                @if($show->start_date->isAfter(now()->addWeek()))
+                @if($show->start_date->isAfter(now()->addDays(setting('signup_cutoff_days', 7))))
                 <a href="{{ route('member.shows.signup.edit', $show) }}" class="text-amber-400 hover:text-amber-300">update your sign-up</a>.
                 @else
                 contact your Reeve.

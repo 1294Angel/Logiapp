@@ -53,7 +53,7 @@ class FuelCostNotification extends Notification implements ShouldQueue
 
         return $message
             ->action('View Show Details', route('member.shows.show', $show))
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 
     private function passengerMail(object $notifiable): MailMessage
@@ -80,6 +80,6 @@ class FuelCostNotification extends Notification implements ShouldQueue
             ->line("Your contribution to **{$driverFirstName}** is: **{$amount}**")
             ->line("Please arrange payment directly with your driver at your convenience.")
             ->action('View Show Details', route('member.shows.show', $show))
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

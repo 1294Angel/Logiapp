@@ -45,6 +45,6 @@ class ManualInterventionRequiredNotification extends Notification implements Sho
             ->line("**Reason:** A re-sort was attempted after {$reasonText}, but no alternative driver could be found.")
             ->action('View Show in Admin', route('admin.shows.show', $this->show))
             ->line('Please manually assign this passenger or contact them directly.')
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

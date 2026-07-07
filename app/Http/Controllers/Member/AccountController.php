@@ -77,6 +77,7 @@ class AccountController extends Controller
         $user = auth()->user();
 
         (new EraseUserData)($user);
+        $user->delete();
 
         Auth::logout();
         $request->session()->invalidate();
@@ -91,8 +92,8 @@ class AccountController extends Controller
 
         $data = $request->validate([
             'willing_to_drive' => ['boolean'],
-            'car_seats'        => ['nullable', 'integer', 'min:1', 'max:20'],
-            'mpg'              => ['nullable', 'numeric', 'min:1', 'max:200'],
+            'car_seats'        => ['nullable', 'integer', 'min:1', 'max:' . setting('max_car_seats', 20)],
+            'mpg'              => ['nullable', 'numeric', 'min:1', 'max:' . setting('max_mpg', 200)],
         ]);
 
         $data['willing_to_drive'] = $request->boolean('willing_to_drive');

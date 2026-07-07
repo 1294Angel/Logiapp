@@ -39,6 +39,6 @@ class InsufficientSeatsNotification extends Notification implements ShouldQueue
             ->line("**Shortfall:** {$shortfall} seat(s)")
             ->action('View Show in Admin', route('admin.shows.show', $this->show))
             ->line('You may need to arrange additional transport or contact members directly.')
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }

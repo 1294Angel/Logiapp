@@ -43,6 +43,6 @@ class PassengersUnassignedNotification extends Notification implements ShouldQue
         return $message
             ->action('View Show in Admin', route('admin.shows.show', $this->show))
             ->line('Please review and manually assign these passengers or contact them directly.')
-            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your Group Reeve.');
+            ->salutation('This email was sent by ' . config('app.name') . '. If you have questions, contact your ' . setting('email_contact_role', 'Group Reeve') . '.');
     }
 }
